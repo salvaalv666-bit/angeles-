@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frases Cortas | Estilos para Copiar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #121212;
+      color: #f1f1f1;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 15px; text-align: center; }
+    .controls {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 500px;
+    }
+    select, button {
+      background: #1e1e1e;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    select { flex: 1; min-width: 140px; }
+    button:active { background: #333; }
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 500px;
+    }
+    .card {
+      background: #1c1c1c;
+      border: 1px solid #2c2c2c;
+      padding: 16px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .frase {
+      font-size: 1.2rem;
+      line-height: 1.4;
+      color: #eaeaea;
+      word-break: break-word;
+    }
+    .footer-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag {
+      font-size: 0.72rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn-copiar {
+      background: #2b2b2b;
+      border: 1px solid #444;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+    }
+    .btn-copiar.copiado {
+      background: #2e7d32;
+      border-color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Frases Cortas</h1>
+
+  <div class="controls">
+    <select id="filtroCategoria">
+      <option value="todas">Todas</option>
+      <option value="inspiracion">Inspiración</option>
+      <option value="reflexion">Reflexión</option>
+      <option value="chida">Chidas</option>
+    </select>
+
+    <select id="selectorFuente">
+      <option value="normal">Normal</option>
+      <option value="gotica">𝔊ó𝔱𝔦𝔠𝔞</option>
+      <option value="goticaBold">𝕲ó𝖙𝖎𝖈𝖆 𝕹𝖊𝖌𝖗𝖎𝖙𝖆</option>
+      <option value="cursiva">𝒞𝓊𝓇𝓈𝒾𝓋𝒶</option>
+      <option value="cursivaBold">𝑪𝒖𝒓𝒔𝒊𝒗𝒂 𝑵𝒆𝒈𝒓𝒊𝒕𝒂</option>
+      <option value="negrita">𝐍𝐞𝐠𝐫𝐢𝐭𝐚</option>
+      <option value="maquina">𝙼á𝚚𝚞𝚒𝚗𝚊</option>
+      <option value="doble">𝔻𝕠𝕓𝕝𝕖</option>
+    </select>
+  </div>
+
+  <div class="grid" id="contenedorFrases"></div>
+
+  <script>
+    const frases = [
+      // Inspiración
+      { texto: "Hazlo hoy, aunque sea sin ganas.", categoria: "inspiracion" },
+      { texto: "Un paso corto sigue siendo avance.", categoria: "inspiracion" },
+      { texto: "Tu único límite es no intentarlo.", categoria: "inspiracion" },
+      { texto: "Disciplina sobre motivación.", categoria: "inspiracion" },
+      { texto: "Lo difícil toma tiempo, lo imposible un poco más.", categoria: "inspiracion" },
+      { texto: "Empieza donde estás, con lo que tienes.", categoria: "inspiracion" },
+
+      // Reflexión
+      { texto: "El silencio también responde.", categoria: "reflexion" },
+      { texto: "No todo lo que pierdes es una pérdida.", categoria: "reflexion" },
+      { texto: "Quien te quiere en su vida, te hace espacio.", categoria: "reflexion" },
+      { texto: "A veces soltar pesa menos que sostener.", categoria: "reflexion" },
+      { texto: "La paz vale más que tener la razón.", categoria: "reflexion" },
+      { texto: "Aprende a irte donde no te valoran.", categoria: "reflexion" },
+
+      // Chidas
+      { texto: "Mente fría, paso firme.", categoria: "chida" },
+      { texto: "Que hable el resultado.", categoria: "chida" },
+      { texto: "Pocos amigos, mucha lealtad.", categoria: "chida" },
+      { texto: "En silencio se trabaja mejor.", categoria: "chida" },
+      { texto: "No compito, solo avanzo.", categoria: "chida" },
+      { texto: "Cero drama, puro enfoque.", categoria: "chida" }
+    ];
+
+    const normal = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+    const estilos = {
+      normal: null,
+      gotica: "𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ0123456789",
+      goticaBold: "𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅0123456789",
+      cursiva: "𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏𝒜𝐵𝒞𝒟𝐸𝐹𝒢𝐻𝐼𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵0123456789",
+      cursivaBold: "𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒵0123456789",
+      negrita: "𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗",
+      maquina: "𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿",
+      doble: "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡"
+    };
+
+    function convertirTexto(texto, estiloKey) {
+      if (!estilos[estiloKey]) return texto;
+      const mapa = Array.from(estilos[estiloKey]);
+      return Array.from(texto).map(char => {
+        const idx = normal.indexOf(char);
+        return idx !== -1 ? mapa[idx] : char;
+      }).join('');
+    }
+
+    const contenedor = document.getElementById('contenedorFrases');
+    const filtro = document.getElementById('filtroCategoria');
+    const selectorFuente = document.getElementById('selectorFuente');
+
+    function renderizar() {
+      const cat = filtro.value;
+      const estilo = selectorFuente.value;
+      contenedor.innerHTML = '';
+
+      frases
+        .filter(f => cat === 'todas' || f.categoria === cat)
+        .forEach(f => {
+          const textoFinal = convertirTexto(f.texto, estilo);
+
+          const card = document.createElement('div');
+          card.className = 'card';
+
+          const p = document.createElement('p');
+          p.className = 'frase';
+          p.textContent = textoFinal;
+
+          const footer = document.createElement('div');
+          footer.className = 'footer-card';
+
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = f.categoria;
+
+          const btn = document.createElement('button');
+          btn.className = 'btn-copiar';
+          btn.textContent = 'Copiar';
+          btn.onclick = () => {
+            navigator.clipboard.writeText(textoFinal).then(() => {
+              btn.textContent = '¡Copiado!';
+              btn.classList.add('copiado');
+              setTimeout(() => {
+                btn.textContent = 'Copiar';
+                btn.classList.remove('copiado');
+              }, 1500);
+            });
+          };
+
+          footer.append(tag, btn);
+          card.append(p, footer);
+          contenedor.appendChild(card);
+        });
+    }
+
+    filtro.addEventListener('change', renderizar);
+    selectorFuente.addEventListener('change', renderizar);
+    renderizar();
+  </script>
+
+</body>
+</html>
